@@ -20,4 +20,4 @@ __all__ = [
     "format_verbal_abacus_qa",
 ]
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

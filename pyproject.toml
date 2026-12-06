@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "classes-trainer"
-version = "0.1.0"
+version = "0.2.0"
 description = "Model-agnostic Incremental Grade-by-Grade Continual Trainer (IGCT) with Cyclic WSD Consolidation and Verbal/Numerical Abacus."
 readme = "README.md"
 requires-python = ">=3.10"

@@ -40,7 +40,7 @@ Across 16 controlled experiments (`5.7M` → `43.5M` parameters on a single cons
 |---|---|---|---|
 | **Data-Scarce Scale-Up (Exp #13)**<br>60 entities (54 Train-QA, 6 Zero-QA) | `4%` `<no_think>`<br>`12%` `<think>` | **`71%` `<no_think>`**<br>**`58%` `<think>`** | Softmax MoE overfits small Q&A sets; SOM neighborhood sharing acts as a strong structural regularizer. |
 | **Monolithic Corpus + WSD (Exp #14b / #15)**<br>180 entities all-at-once (`36.2M` tokens) | **`2.669` val loss**<br>`98%` Zero-QA (`42.68 Wh`) | `2.776` val loss (`#14b`: `100%` Zero-QA) | Confirms [`Top.Ic`](https://github.com/ppetrakis86-tech/Top.Ic): on static monolithic data, Softmax MoE holds a `~0.10` raw loss edge. |
-| **Incremental Continual Grades (Exp #16)**<br>3 Grades × 60 entities vs. Monolithic 180 | `1706.4s` · `35.98 Wh`<br>`47/48 (98%)` `<think>` Zero-QA<br>Wiki loss: `3.210` | **`1639.3s` · `35.08 Wh`**<br>**`48/48 (100%)` `<think>` Zero-QA**<br>Grade 1 retention: `93.8% → 100% → 100%`<br>**Wiki loss: `3.142`** | Incremental 60-entity Grades match/beat full monolithic training with **0% forgetting**, less time, and lower Wh. |
+| **Incremental Continual Grades (Exp #16, 3 seeds `42, 123, 2026`)**<br>3 Grades × 60 entities vs. Monolithic 180 | `1632.3 ± 64.3 s` · `35.00 ± 0.85 Wh`<br>Grade 1 retention: `100.0 ± 0.0%`<br>Single-Hop `<think>` Zero-QA: `99.3 ± 1.2%`<br>Wiki loss: `3.208 ± 0.017` | **`1604.6 ± 30.8 s` · `34.38 ± 0.61 Wh`** (`3/3`)<br>**Grade 1 retention: `100.0 ± 0.0%` (`0%` forgetting)**<br>Single-Hop `<think>` Zero-QA: `95.8 ± 5.5%` *(up to `100%`)*<br>**Wiki loss: `3.126 ± 0.016`** (`3/3`) | Incremental 60-entity Grades achieve **0% Grade-1 forgetting (`3/3`)**, **lower Wh (`3/3`)**, and **better Wikipedia loss (`3/3`)** without full-dataset retraining. |
 
 ---
 
@@ -111,7 +111,7 @@ If you build upon `ClassesTrainer`, the Verbal/Numerical Abacus (*Teacher's Expe
   title        = {{ClassesTrainer: Grade-by-Grade Continual Training with Cyclic WSD Consolidation, Verbal/Numerical Abacus, and Stage-Elastic Topographic MoE}},
   year         = {2026},
   month        = dec,
-  version      = {0.1.0},
+  version      = {0.2.0},
   url          = {https://github.com/ppetrakis86-tech/ClassesTrainer}
 }
 ```

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "classes-trainer"
+version = "0.1.0"
+description = "Model-agnostic Incremental Grade-by-Grade Continual Trainer (IGCT) with Cyclic WSD Consolidation and Verbal/Numerical Abacus."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [
+  { name = "Petros Petrakis", email = "p.petrakis86@gmail.com" }
+]
+dependencies = [
+  "torch>=2.1.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["classes_trainer*"]

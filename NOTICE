@@ -1,0 +1,21 @@
+ClassesTrainer — Incremental Grade-by-Grade Continual Training (IGCT) & Verbal/Numerical Abacus
+Copyright 2026 Petros Petrakis (Πέτρος Πετράκης) <p.petrakis86@gmail.com>
+
+This product includes software and training methodologies developed by
+Petros Petrakis (https://github.com/ppetrakis86-tech/ClassesTrainer),
+including:
+  - ClassesTrainer: Sequential Grade-by-Grade continual training with per-grade
+    Cyclic Warmup-Stable-Decay (WSD) consolidation and automatic experience replay.
+  - Verbal & Numerical Abacus ("Teacher's Expectation"): Isolated-symbol BPE
+    pre-tokenization paired with Chain-of-Thought unary reduction and explicit
+    <think> declarative property recall.
+
+Pursuant to Section 4(d) of the Apache License, Version 2.0, any redistribution
+or derivative work (in source, object, binary, documentation, or UI display form)
+MUST retain and visibly display this attribution notice crediting Petros Petrakis
+as the original creator.
+
+Documentation, empirical tables, and technical reports (`REPORT.md`, `README.md`)
+are licensed under the Creative Commons Attribution 4.0 International License
+(CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/), which requires
+explicit attribution to Petros Petrakis and a link to the original repository.

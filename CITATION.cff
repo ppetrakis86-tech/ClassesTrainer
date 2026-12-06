@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use ClassesTrainer or the Verbal/Numerical Abacus ('Teacher's Expectation') training methodology in your research, publications, or software, you must cite and credit the original creator as below."
+title: "ClassesTrainer: Incremental Grade-by-Grade Continual Training (IGCT) with Cyclic WSD Consolidation and Verbal/Numerical Abacus"
+version: 0.1.0
+date-released: 2026-12-06
+license: Apache-2.0
+authors:
+  - family-names: "Petrakis"
+    given-names: "Petros"
+    email: "p.petrakis86@gmail.com"
+repository-code: "https://github.com/ppetrakis86-tech/ClassesTrainer"
+keywords:
+  - continual-learning
+  - curriculum-learning
+  - grade-by-grade-training
+  - IGCT
+  - warmup-stable-decay
+  - verbal-abacus
+  - teachers-expectation
+  - chain-of-thought
+  - catastrophic-forgetting

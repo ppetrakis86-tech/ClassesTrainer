@@ -1,7 +1,7 @@
 # ClassesTrainer
 
 > **Model-Agnostic Incremental Grade-by-Grade Continual LLM Training (IGCT) with Cyclic WSD Consolidation and Verbal & Numerical Abacus (*Teacher's Expectation* `<think>`).**  
-> **Author:** Petros Petrakis (Πέτρος Πετράκης) · **Date:** December 2026 · **Detailed Empirical Report:** [`REPORT.md`](REPORT.md)
+> **Author:** Petros Petrakis (Πέτρος Πετράκης) · **Date:** December 2026 · **Detailed Empirical Report:** [`REPORT.md`](REPORT.md) · **IGCT Data Blueprint:** [`IGCT_DATA_TEMPLATE.md`](IGCT_DATA_TEMPLATE.md)
 
 ---
 

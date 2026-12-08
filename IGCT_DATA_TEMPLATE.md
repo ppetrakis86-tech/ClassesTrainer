@@ -185,3 +185,19 @@ grades = [
 - [ ] **Μηδενικό Multi-Hop στην Τάξη 1:** Το `Grade_1` περιέχει μόνο Single-Hop Q&A.
 - [ ] **Σφραγισμένα Zero-QA Holdouts:** Τουλάχιστον 7–10% των οντοτήτων κάθε τάξης υπάρχουν **μόνο** στο `know_g{N}.jsonl` και **πουθενά** στα `qa_g{N}` ή `mh_g{N}`, ώστε να μετράς αληθινή γενίκευση (και όχι απομνημόνευση).
 - [ ] **Κριτήριο Προαγωγής Τάξης:** Πριν προαχθεί το μοντέλο (ή στο τέλος του Cyclic WSD cooldown κάθε τάξης), ελέγχεις ότι κρατάει `≥ 95%` Retention στις προηγούμενες τάξεις και `≥ 90%` Zero-QA στην τρέχουσα.
+
+
+---
+
+## 6. Modular Τρόποι Εκτέλεσης (`v0.3.0`)
+
+Από την έκδοση `v0.3.0`, το σύστημα χωρίζεται σε 4 ανεξάρτητα modules (`core`, `replay`, `insight`, `hooks`), επιτρέποντας 4 ευέλικτα σενάρια:
+
+1. **Καθαρό Continual Pre-Training (`ClassesTrainer` + `StratifiedReplayBuffer`):**
+   Χρησιμοποιείς μόνο 1D `.pt` tensors ανά τάξη χωρίς `TeachersInsight`. Το `StratifiedReplayBuffer` μοιράζει ισόποσα τα slots στις παλιές τάξεις (ή κάνει αυτόματο Round-Robin αν οι παλιές τάξεις ξεπεράσουν τα διαθέσιμα slots).
+2. **Αυτόνομο Reasoning Fine-Tuning (`TeachersInsight(loss_mode="sft")`):**
+   Παίρνεις οποιοδήποτε ήδη εκπαιδευμένο μοντέλο και καλείς `insight.encode_pool(..., seq_len=256)` σε `loss_mode="sft"`. Όλα τα tokens της `Ερώτησης:` και του padding παίρνουν αυτόματα `label = -100`, ώστε το μοντέλο να εκπαιδεύεται **μόνο** πάνω στη σκέψη `<think>...</think>` και την απάντηση (προαιρετικά μαζί με ~10% `anchor_replay_key` γενικής γλώσσας μέσω `TeachersInsight.build_sft_grade(...)`).
+3. **Ενιαίο Co-Training IGCT (`TeachersInsight(loss_mode="pretrain")` + `ClassesTrainer`):**
+   Γνώση και `<think>` συνυπάρχουν στο ίδιο batch ανά τάξη, ενώ η `insight.build_cross_grade_bridges(..., grade_index=k)` μπλοκάρει αυτόματα το Multi-Hop στην Τάξη 1 (`k=1`) και το ενεργοποιεί αμφίδρομα από την Τάξη 2 (`k>=2`).
+4. **Διφασική Τάξη «Διάβασμα → Εξέταση» (`TeachersInsight.build_two_step_grade(...)`):**
+   Το πρώτο ~70% των steps της τάξης απορροφά καθαρή δηλωτική γνώση (`Study`), και το τελευταίο ~30% ενεργοποιεί masked SFT εξέταση (`Exam_Insight`) πριν την προαγωγή στην επόμενη τάξη.

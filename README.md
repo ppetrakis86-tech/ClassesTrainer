@@ -44,6 +44,19 @@ Across 16 controlled experiments (`5.7M` → `43.5M` parameters on a single cons
 
 ---
 
+## Modular Architecture (`v0.3.0`)
+
+Starting in **`v0.3.0`**, the IGCT system is decoupled into **4 plug-and-play modules** so you can run pure continual pre-training, standalone Reasoning Fine-Tuning (`labels = -100` SFT) on an existing LLM, or unified IGCT co-training:
+
+| Module | Class / API | Responsibility |
+|---|---|---|
+| `classes_trainer.core` | `ClassesTrainer`, `GradeSpec` | Model- & data-agnostic Cyclic WSD loop supporting both 1D pretrain streams and masked SFT `(input_ids, labels)` dicts. |
+| `classes_trainer.replay` | `StratifiedReplayBuffer` | Equal-share continual memory across graduated Grades (dedicated per-grade slots or automatic Stratified Round-Robin) + language anchor replay during SFT. |
+| `classes_trainer.insight` | `TeachersInsight`, `ReasoningExample` | Pluggable Verbal/Numerical Abacus engine with `loss_mode="sft"` (`-100` prompt masking for Fine-Tuning) or `loss_mode="pretrain"`, automatic 50/50 polarity balancing, and Grade-1 Multi-Hop developmental guard. |
+| `classes_trainer.hooks` | `TopIcElasticHook`, `DynamicVocabHook`, `PromotionGateHook` | Optional callbacks for SOM elasticity, live vocabulary expansion (`resize_model_vocab_safe`), and promotion verification. |
+
+---
+
 ## Quickstart
 
 ```bash
@@ -51,53 +64,54 @@ pip install -e .
 python -m unittest -v
 ```
 
-### Minimal Example
+### Scenario 1: Standalone Reasoning Fine-Tuning (`TeachersInsight` SFT on an existing LLM)
 
 ```python
-import torch
-from classes_trainer import (
-    ClassesTrainer,
-    GradeSpec,
-    format_numerical_abacus,
-    format_verbal_abacus_qa,
+from classes_trainer import ClassesTrainer, TeachersInsight
+
+# 1. Build 50/50 polarity-balanced Verbal Abacus (<think> & <no_think>) SFT pool with -100 prompt masking
+insight = TeachersInsight(loss_mode="sft")
+examples = insight.build_entity_single_hop(
+    entities={"αχλάδια": ["πράσινα", "κίτρινα", "κόκκινα"]},
+    palette=["κόκκινα", "πράσινα", "κίτρινα", "μπλε", "μαύρα"],
 )
+sft_pool = insight.encode_pool(examples, encode_fn=my_tokenizer.encode, seq_len=256, bos_id=1, eos_id=2)
 
-# 1. Abacus data formatting helpers
-print(format_numerical_abacus(7, "+", 3))
-# -> '7 + 3 = ||||||| + ||| = |||||||||| = 10'
+# 2. One WSD fine-tuning stage (+ optional 10% general language anchor replay to preserve fluency)
+sft_grade = TeachersInsight.build_sft_grade(
+    pool_key="insight_sft",
+    steps=600,
+    batch_size=16,
+    anchor_replay_key="general_text",
+    anchor_replay_slots=2,
+)
+# ClassesTrainer(pretrained_model, optimizer, [sft_grade], seq_len=256).fit(
+#     {"insight_sft": sft_pool, "general_text": general_tokens}
+# )
+```
 
-print(format_verbal_abacus_qa(
-    question="Είναι τα αχλάδια μπλε;",
-    subject_recall="Τα αχλάδια είναι πράσινα, κίτρινα και κόκκινα.",
-    answer="Όχι, τα αχλάδια δεν είναι μπλε.",
-    think=True,
-))
+### Scenario 2: Continual Grade-by-Grade IGCT (`ClassesTrainer` + `StratifiedReplayBuffer`)
 
-# 2. Pass ANY PyTorch causal LM whose forward(idx, targets) returns (logits, loss)
-# model = MyCausalLM(...)
-# optimizer = torch.optim.AdamW(model.parameters(), lr=4e-4, weight_decay=0.1)
+```python
+from classes_trainer import ClassesTrainer, GradeSpec, StratifiedReplayBuffer
 
-# 3. Define sequential Grades with Cyclic WSD consolidation + ~15% replay
+replay = StratifiedReplayBuffer()
+replay.register_grade("grade1_tokens", grade1_tensor)
+
 grades = [
-    GradeSpec(
-        name="Grade_1",
-        steps=1200,
-        peak_lr=4e-4,
-        end_lr=4e-5,
-        mix=[("grade1_tokens", 16, True)],
-    ),
     GradeSpec(
         name="Grade_2",
         steps=1200,
         peak_lr=3.5e-4,
         end_lr=4e-5,
-        mix=[("grade2_tokens", 13, True), ("grade1_tokens", 3, False)],
+        mix=[("grade2_tokens", 13, True)] + replay.build_replay_mix(total_replay_slots=3),
     ),
 ]
-
-# trainer = ClassesTrainer(model, optimizer, grades, seq_len=256)
-# trainer.fit(pools={"grade1_tokens": ..., "grade2_tokens": ...})
+# pools = {"grade2_tokens": grade2_tensor, **replay.export_pools()}
+# ClassesTrainer(model, optimizer, grades, seq_len=256).fit(pools)
 ```
+
+*(Also supports **Two-Step Grades (`Study -> Exam`)** via `TeachersInsight.build_two_step_grade(...)` — see [`IGCT_DATA_TEMPLATE.md`](IGCT_DATA_TEMPLATE.md)).*
 
 ---
 
@@ -111,7 +125,7 @@ If you build upon `ClassesTrainer`, the Verbal/Numerical Abacus (*Teacher's Expe
   title        = {{ClassesTrainer: Grade-by-Grade Continual Training with Cyclic WSD Consolidation, Verbal/Numerical Abacus, and Stage-Elastic Topographic MoE}},
   year         = {2026},
   month        = dec,
-  version      = {0.2.0},
+  version      = {0.3.0},
   url          = {https://github.com/ppetrakis86-tech/ClassesTrainer}
 }
 ```
